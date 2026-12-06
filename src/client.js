@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { runPluginCommandWithTimeout } from "openclaw/plugin-sdk/run-command";
 import {
   DEFAULT_SEARCH_COUNT,
@@ -13,7 +14,7 @@ import {
 } from "openclaw/plugin-sdk/provider-web-search";
 
 export const PLUGIN_ID = "webrouter";
-export const DEFAULT_COMMAND = ["uvx", "--from", "webrouter>=0.17", "webrouter"];
+export const DEFAULT_COMMAND = ["uvx", "--from", "webrouter>=0.17,<1", "webrouter"];
 export const DEFAULT_TIMEOUT_SECONDS = 30;
 // Extra time for the first `uvx` run, which installs WebRouter before searching.
 const STARTUP_GRACE_SECONDS = 60;
@@ -43,6 +44,12 @@ const BASE_ENV_KEYS = [
   "NO_PROXY",
 ];
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+// Option values reach the CLI as separate argv entries; refuse anything that could read as a flag.
+const OPTION_VALUE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+
+function optionValue(value) {
+  return typeof value === "string" && OPTION_VALUE.test(value.trim()) ? value.trim() : undefined;
+}
 
 export function resolveWebRouterConfig(config) {
   const raw = resolveProviderWebSearchPluginConfig(config, PLUGIN_ID) ?? {};
@@ -50,7 +57,7 @@ export function resolveWebRouterConfig(config) {
     Array.isArray(raw.command) && raw.command.length > 0 && raw.command.every((part) => typeof part === "string" && part)
       ? [...raw.command]
       : DEFAULT_COMMAND;
-  const backend = typeof raw.provider === "string" && raw.provider.trim() ? raw.provider.trim() : undefined;
+  const backend = optionValue(raw.provider);
   const forwardEnv = Array.isArray(raw.forwardEnv)
     ? raw.forwardEnv.filter((name) => typeof name === "string" && ENV_NAME.test(name))
     : [];
@@ -73,8 +80,6 @@ export function buildSearchArgv(command, params) {
   if (params.country) argv.push("--country", params.country);
   if (params.locale) argv.push("--locale", params.locale);
   if (params.recency) argv.push("--recency", params.recency);
-  for (const domain of params.includeDomains ?? []) argv.push("--include-domain", domain);
-  for (const domain of params.excludeDomains ?? []) argv.push("--exclude-domain", domain);
   // `--` ends option parsing, so a query that starts with "-" stays a query.
   argv.push("--", params.query);
   return argv;
@@ -92,6 +97,14 @@ function readError(stderr) {
   return text.slice(-500) || "no output";
 }
 
+function failureMessage(result, command) {
+  const detail = readError(result.stderr);
+  if (/ENOENT|not found|No such file/i.test(detail)) {
+    return `WebRouter could not start \`${command[0]}\`. Install uv (https://docs.astral.sh/uv/) or set plugins.entries.webrouter.config.webSearch.command. (${detail})`;
+  }
+  return `WebRouter search failed (exit ${result.code}): ${detail}`;
+}
+
 function snippetOf(result) {
   const text = typeof result.description === "string" && result.description ? result.description : result.content;
   if (typeof text !== "string" || !text) return "";
@@ -103,14 +116,18 @@ export async function runWebRouterSearch(params) {
   const count = resolveSearchCount(params.count, DEFAULT_SEARCH_COUNT);
   const timeoutSeconds = resolveTimeoutSeconds(params.timeoutSeconds ?? settings.timeoutSeconds, DEFAULT_TIMEOUT_SECONDS);
   const recency = RECENCY.has(params.recency) ? params.recency : undefined;
+  const country = optionValue(params.country);
+  const locale = optionValue(params.locale);
   const cacheTtlMs = resolveSearchCacheTtlMs(params.config?.tools?.web?.search);
   const cacheKey = JSON.stringify({
     provider: PLUGIN_ID,
     query: params.query,
     count,
     backend: settings.backend ?? "",
-    country: params.country ?? "",
-    locale: params.locale ?? "",
+    command: settings.command,
+    forwardEnv: settings.forwardEnv,
+    country: country ?? "",
+    locale: locale ?? "",
     recency: recency ?? "",
   });
   const cached = readCachedSearchPayload(cacheKey, cacheTtlMs);
@@ -122,8 +139,8 @@ export async function runWebRouterSearch(params) {
     count,
     timeoutSeconds,
     backend: settings.backend,
-    country: params.country,
-    locale: params.locale,
+    country,
+    locale,
     recency,
   });
   const startedAt = Date.now();
@@ -131,11 +148,13 @@ export async function runWebRouterSearch(params) {
   const result = await run({
     argv,
     timeoutMs: (timeoutSeconds + STARTUP_GRACE_SECONDS) * 1000,
+    // Run outside OpenClaw's working directory so no project file there is picked up.
+    cwd: tmpdir(),
     env: buildChildEnv(params.env ?? process.env, settings.forwardEnv),
   });
   params.signal?.throwIfAborted();
   if (result.code !== 0) {
-    throw new Error(`WebRouter search failed (exit ${result.code}): ${readError(result.stderr)}`);
+    throw new Error(failureMessage(result, settings.command));
   }
   let response;
   try {

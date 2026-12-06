@@ -9,7 +9,7 @@
   "uiHints": {
     "webSearch.command": {
       "label": "WebRouter command",
-      "help": "Command that runs the WebRouter CLI. Defaults to uvx --from webrouter>=0.17 webrouter."
+      "help": "Command that runs the WebRouter CLI. Defaults to uvx --from 'webrouter>=0.17,<1' webrouter."
     },
     "webSearch.provider": {
       "label": "WebRouter backend",

@@ -7,7 +7,7 @@ See the [WebRouter documentation](https://docs.webrouter.net/) for how backends 
 ## Requirements
 
 - OpenClaw 2026.12.3 or later
-- [uv](https://docs.astral.sh/uv/) on `PATH` (the plugin runs `uvx --from "webrouter>=0.17" webrouter`), or
+- [uv](https://docs.astral.sh/uv/) on `PATH` (the plugin runs `uvx --from "webrouter>=0.17,<1" webrouter`), or
   WebRouter installed some other way and set as `webSearch.command`
 
 ## Install
@@ -30,7 +30,7 @@ All optional, under `plugins.entries.webrouter.config.webSearch`:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `command` | `["uvx", "--from", "webrouter>=0.17", "webrouter"]` | How to run the WebRouter CLI, e.g. `["webrouter"]` if it is installed. |
+| `command` | `["uvx", "--from", "webrouter>=0.17,<1", "webrouter"]` | How to run the WebRouter CLI, e.g. `["webrouter"]` if it is installed. |
 | `provider` | none (WebRouter picks) | Pin one backend, such as `exa` or `tavily`. |
 | `forwardEnv` | `[]` | Environment variables passed to WebRouter, such as `["TAVILY_API_KEY"]`. |
 | `timeoutSeconds` | `30` | Seconds WebRouter waits for a backend. |

@@ -5,19 +5,40 @@
   "license": "Apache-2.0",
   "type": "module",
   "main": "./index.js",
-  "keywords": ["openclaw", "openclaw-plugin", "web-search", "webrouter"],
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "web-search",
+    "webrouter"
+  ],
   "openclaw": {
-    "extensions": ["./index.js"],
-    "runtimeExtensions": ["./index.js"],
+    "extensions": [
+      "./index.js"
+    ],
+    "runtimeExtensions": [
+      "./index.js"
+    ],
     "compat": {
       "pluginApi": ">=2026.12.3"
     },
     "build": {
       "openclawVersion": "2026.12.3",
       "bundledDist": false
+    },
+    "install": {
+      "npmSpec": "openclaw-webrouter",
+      "clawhubSpec": "clawhub:openclaw-webrouter",
+      "defaultChoice": "npm",
+      "minHostVersion": ">=2026.12.3"
     }
   },
-  "files": ["index.js", "src/**", "openclaw.plugin.json", "README.md", "LICENSE"],
+  "files": [
+    "index.js",
+    "src/**",
+    "openclaw.plugin.json",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "test": "node --test test/*.test.mjs"
   },

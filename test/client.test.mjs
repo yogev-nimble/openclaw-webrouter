@@ -82,3 +82,41 @@ test("honours an aborted signal before running", async () => {
     /stopped/,
   );
 });
+
+test("drops option values that could read as flags", async () => {
+  const record = join(dir, "flags.json");
+  await runWebRouterSearch({
+    config: configWith({ command: [process.execPath, FAKE], forwardEnv: ["FAKE_WEBROUTER_RECORD"], provider: "--raw" }),
+    query: "q",
+    country: "--pretty",
+    locale: "en",
+    env: { PATH: process.env.PATH, FAKE_WEBROUTER_RECORD: record },
+  });
+  const { argv } = JSON.parse(readFileSync(record, "utf8"));
+  assert.ok(!argv.includes("--pretty") && !argv.includes("-p") && !argv.includes("--raw"));
+  assert.deepEqual(argv.slice(argv.indexOf("--locale"), argv.indexOf("--locale") + 2), ["--locale", "en"]);
+});
+
+test("runs outside the host's working directory", async () => {
+  let seen;
+  await runWebRouterSearch({
+    config: configWith({ command: ["webrouter"] }),
+    query: "q",
+    runCommand: async (opts) => {
+      seen = opts;
+      return { code: 0, stdout: '{"results": []}', stderr: "" };
+    },
+  });
+  assert.equal(seen.cwd, tmpdir());
+});
+
+test("explains a missing uv", async () => {
+  await assert.rejects(
+    runWebRouterSearch({
+      config: configWith({}),
+      query: "q",
+      runCommand: async () => ({ code: 1, stdout: "", stderr: "spawn uvx ENOENT" }),
+    }),
+    /Install uv/,
+  );
+});
