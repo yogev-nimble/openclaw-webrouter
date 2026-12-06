@@ -51,4 +51,11 @@ npm install --no-save openclaw@2026.12.3
 npm test
 ```
 
+Cancelling a search stops OpenClaw from waiting, but the WebRouter process runs until its own timeout.
+
+## About
+
+Maintained by Yogev, one of the maintainers of [WebRouter](https://github.com/Nimbleway/webrouter).
+Issues and pull requests are welcome here.
+
 License: Apache-2.0

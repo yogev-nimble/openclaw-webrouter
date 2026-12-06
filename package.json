@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "description": "WebRouter web search provider for OpenClaw.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yogev-nimble/openclaw-webrouter.git"
+  },
+  "homepage": "https://github.com/yogev-nimble/openclaw-webrouter#readme",
+  "bugs": {
+    "url": "https://github.com/yogev-nimble/openclaw-webrouter/issues"
+  },
   "type": "module",
   "main": "./index.js",
   "keywords": [
