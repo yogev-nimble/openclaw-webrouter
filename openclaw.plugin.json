@@ -1,0 +1,67 @@
+{
+  "id": "webrouter",
+  "name": "WebRouter",
+  "description": "WebRouter web search provider for OpenClaw",
+  "categories": ["web"],
+  "activation": {
+    "onStartup": false
+  },
+  "uiHints": {
+    "webSearch.command": {
+      "label": "WebRouter command",
+      "help": "Command that runs the WebRouter CLI. Defaults to uvx --from webrouter>=0.17 webrouter."
+    },
+    "webSearch.provider": {
+      "label": "WebRouter backend",
+      "help": "Optional backend to pin, such as tavily or exa. Leave empty to let WebRouter choose."
+    },
+    "webSearch.forwardEnv": {
+      "label": "Forwarded key variables",
+      "help": "Environment variables passed to WebRouter, such as TAVILY_API_KEY. Empty keeps searches keyless."
+    },
+    "webSearch.timeoutSeconds": {
+      "label": "Timeout (seconds)",
+      "help": "Seconds WebRouter waits for a backend before giving up."
+    }
+  },
+  "contracts": {
+    "webSearchProviders": ["webrouter"]
+  },
+  "configGroups": [
+    {
+      "id": "web-search",
+      "title": "Web search",
+      "order": 10,
+      "properties": ["webSearch"]
+    }
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "webSearch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "minItems": 1
+          },
+          "provider": {
+            "type": "string"
+          },
+          "forwardEnv": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300
+          }
+        }
+      }
+    }
+  }
+}
