@@ -1,7 +1,7 @@
 {
   "name": "openclaw-webrouter",
-  "version": "0.1.0",
-  "description": "WebRouter web search provider for OpenClaw.",
+  "version": "0.1.1",
+  "description": "Keyless web search for OpenClaw, powered by WebRouter. No API key or signup needed; add your own search provider keys only if you want them.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -17,6 +17,12 @@
     "openclaw",
     "openclaw-plugin",
     "web-search",
+    "web_search",
+    "search-provider",
+    "keyless",
+    "no-api-key",
+    "free-web-search",
+    "agent-search",
     "webrouter"
   ],
   "openclaw": {
@@ -43,6 +49,7 @@
   "files": [
     "index.js",
     "src/**",
+    "assets/**",
     "openclaw.plugin.json",
     "README.md",
     "LICENSE"
