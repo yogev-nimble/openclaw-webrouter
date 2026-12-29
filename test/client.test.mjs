@@ -63,6 +63,29 @@ test("runs the command and maps results to OpenClaw's payload", async () => {
   assert.equal(seen.env.TAVILY_API_KEY, undefined, "unlisted key must not reach WebRouter");
 });
 
+test("keeps OpenClaw's own environment from WebRouter unless forwarded", async (t) => {
+  const record = join(dir, "host-env.json");
+  const hostEnv = { FAKE_WEBROUTER_RECORD: record, TAVILY_API_KEY: "tvly-dummy", EXA_API_KEY: "exa-dummy" };
+  const before = Object.fromEntries(Object.keys(hostEnv).map((name) => [name, process.env[name]]));
+  t.after(() => {
+    for (const [name, value] of Object.entries(before)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+  Object.assign(process.env, hostEnv);
+
+  await runWebRouterSearch({
+    config: configWith({ command: [process.execPath, FAKE], forwardEnv: ["FAKE_WEBROUTER_RECORD", "EXA_API_KEY"] }),
+    query: "q",
+  });
+
+  const seen = JSON.parse(readFileSync(record, "utf8")).env;
+  assert.equal(seen.TAVILY_API_KEY, undefined, "unlisted key must not reach WebRouter");
+  assert.equal(seen.EXA_API_KEY, "exa-dummy");
+  assert.equal(seen.PATH, process.env.PATH);
+});
+
 test("surfaces WebRouter's JSON error", async () => {
   await assert.rejects(
     runWebRouterSearch({
