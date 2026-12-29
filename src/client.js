@@ -150,7 +150,11 @@ export async function runWebRouterSearch(params) {
     timeoutMs: (timeoutSeconds + STARTUP_GRACE_SECONDS) * 1000,
     // Run outside OpenClaw's working directory so no project file there is picked up.
     cwd: tmpdir(),
-    env: buildChildEnv(params.env ?? process.env, settings.forwardEnv),
+    // OpenClaw merges `env` over its own environment; an undefined value removes the variable.
+    env: {
+      ...Object.fromEntries(Object.keys(process.env).map((name) => [name, undefined])),
+      ...buildChildEnv(params.env ?? process.env, settings.forwardEnv),
+    },
   });
   params.signal?.throwIfAborted();
   if (result.code !== 0) {
